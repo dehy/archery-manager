@@ -11,9 +11,23 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get upgrade -y
 apt-get install -y --no-install-recommends \
-    tzdata \
     ca-certificates \
-    curl \
+    curl
+
+# --- PHP repository (steps from https://packages.sury.org/php/README.txt) ---
+curl -fsSLo /tmp/debsuryorg-archive-keyring.deb https://packages.sury.org/debsuryorg-archive-keyring.deb
+dpkg -i /tmp/debsuryorg-archive-keyring.deb
+cat > /etc/apt/sources.list.d/php.sources <<EOF
+Types: deb
+URIs: https://packages.sury.org/php/
+Suites: $(. /etc/os-release && echo "$VERSION_CODENAME")
+Components: main
+Signed-By: /usr/share/keyrings/debsuryorg-archive-keyring.gpg
+EOF
+
+apt-get update
+apt-get install -y --no-install-recommends \
+    tzdata \
     jq \
     netcat-openbsd \
     nginx-light \
@@ -34,10 +48,10 @@ apt-get install -y --no-install-recommends \
     supervisor \
     unzip
 
-# --- Minimum patched PHP (PHP2Shell: CVE-2026-109618, CVE-2026-109619, USN-8948-1) ---
-# Ubuntu backports security fixes without bumping upstream versions; fail the build
-# rather than ship a vulnerable PHP from a stale mirror or cached layer.
-PHP_MIN_VERSION=8.5.4-0ubuntu1.5
+# --- Minimum patched PHP ---
+# Fail the build rather than ship a vulnerable PHP from a stale cached layer, or Ubuntu's
+# own older PHP if the repository above stops being used.
+PHP_MIN_VERSION=8.5.14
 PHP_INSTALLED_VERSION=$(dpkg-query -W -f='${Version}' php8.5-fpm)
 if ! dpkg --compare-versions "$PHP_INSTALLED_VERSION" ge "$PHP_MIN_VERSION"; then
     echo "php8.5 $PHP_INSTALLED_VERSION is older than $PHP_MIN_VERSION" >&2
