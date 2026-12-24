@@ -93,12 +93,6 @@ when@test:
                 $reportingUrl: '%env(default::REPORTING_URL)%'
                 $cspReportUrl: '%env(default::CSP_REPORT_URL)%'
 
-        App\Security\TokenStorageDecorator:
-            decorates: 'security.token_storage'
-            arguments:
-                $storage: '@security.untracked_token_storage'
-                $container: '@service_container'
-
         App\Service\FriendlyCaptchaService:
             arguments:
                 $siteKey: 'test-site-key'
