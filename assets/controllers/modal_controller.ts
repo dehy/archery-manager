@@ -109,7 +109,8 @@ export default class ModalController extends Controller {
     }
 
     #setBody(html: string) {
-        const clean = DOMPurify.sanitize(html, {RETURN_DOM_FRAGMENT: true});
+        // null means DOMPurify could not sanitize the input: show nothing rather than unsafe HTML
+        const clean = DOMPurify.sanitize(html, {RETURN_DOM_FRAGMENT: true}) ?? document.createDocumentFragment();
         const form = this.#getForm(clean);
         if (form !== null) {
             this.form = form;

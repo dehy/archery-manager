@@ -460,6 +460,12 @@ docker compose exec -e APP_ENV=test -u symfony -w /app app bin/phpunit tests/Fun
 >
 > When scripting (agents, CI-like shells without a TTY), add `-T` to `docker compose exec`.
 
+> Every page-rendering test fails on `entrypoints.json` when `public/build` is older than `webpack.config.js`: run
+> `npm run dev` first. To run the suite faster, split the test files over several `bin/phpunit` runs, each with its own
+> `TEST_TOKEN=<n>` (database `app_test<n>`, to create, migrate and load like `app_test`) and its own `var/` directory.
+> On the host, use `npm install --install-links` when changing `package-lock.json`, otherwise the lock file fills up with
+> the dev dependencies of `@symfony/ux-chartjs`.
+
 ##### Key test environment details
 - **Config**: `.env.test` — database points to `app_test`, FriendlyCaptcha is bypassed, encryption key must be set
 - **FriendlyCaptcha**: Disabled via `when@test` override in `config/services.yaml` (`$enabled: false`) — `verify()` always returns `true` in tests

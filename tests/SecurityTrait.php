@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Tests;
 
 use App\Entity\User;
-use App\Security\TokenStorageDecorator;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 trait SecurityTrait
@@ -17,14 +17,7 @@ trait SecurityTrait
     {
         $tokenStorage = self::getContainer()->get('security.token_storage');
 
-        /** @var TokenStorageDecorator $tokenStorage */
-        if ($tokenStorage instanceof TokenStorageDecorator) {
-            $tokenStorage->setUser($user);
-        } else {
-            $tokenStorage->setToken(
-                TokenStorageDecorator::getNewToken($user)
-            );
-        }
+        $tokenStorage->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
 
         return $tokenStorage->getToken()->getUser();
     }
@@ -38,10 +31,9 @@ trait SecurityTrait
 
     public function logout(): void
     {
-        /** @var TokenStorageDecorator $tokenStorage */
         $tokenStorage = self::getContainer()->get('security.token_storage');
 
-        $tokenStorage->setToken();
+        $tokenStorage->setToken(null);
     }
 
     protected function getUser(string $role = 'ROLE_USER', bool $userFromDatabase = false): User
